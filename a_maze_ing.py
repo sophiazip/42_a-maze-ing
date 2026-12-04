@@ -6,9 +6,9 @@ import argparse
 import sys
 from typing import List, Optional
 
+from display import run_ascii_loop
 from mazegen.config import ConfigError, parse_config
 from mazegen.generator import MazeGenerator
-from mazegen.renderer_ascii import run_ascii_loop
 
 
 def _build_parser() -> argparse.ArgumentParser:
@@ -35,6 +35,8 @@ def main(argv: Optional[List[str]] = None) -> int:
     try:
         config = parse_config(args.config)
         generator = MazeGenerator(config)
+        if generator.pattern_warning is not None:
+            print(generator.pattern_warning, file=sys.stderr)
         generator.generate()
         generator.write_output(config.output_file)
     except (ConfigError, ValueError, OSError) as exc:

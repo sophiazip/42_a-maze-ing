@@ -1,18 +1,13 @@
-"""Interactive terminal box-drawing ANSI renderer for A-Maze-ing."""
+"""Pure Unicode box-drawing ANSI renderer for A-Maze-ing."""
 
 from __future__ import annotations
 
-from dataclasses import replace
-import random
-from typing import Dict, List, Optional, Set, Tuple
+from typing import Dict, List, Optional, Sequence, Set, Tuple
 
-from mazegen.config import MazeConfig
-from mazegen.generator import Direction, MazeGenerator
+from mazegen.generator import MazeGenerator
+from mazegen.grid import Coord, Direction
 
 ANSI_RESET = "\033[0m"
-ANSI_BOLD = "\033[1m"
-ANSI_DIM = "\033[2m"
-ANSI_CLEAR = "\033[2J\033[H"
 
 # (name, wall_ansi, path_ansi)
 WALL_THEMES: Tuple[Tuple[str, str, str], ...] = (
@@ -33,7 +28,6 @@ PATTERN_COLORS: Tuple[Tuple[str, str], ...] = (
 
 COLOR_ENTRY = "\033[92;1m"
 COLOR_EXIT = "\033[91;1m"
-COLOR_HUD = "\033[97;1m"
 
 # Vertex bitmask: 1=Up, 2=Right, 4=Down, 8=Left
 JUNCTION_GLYPHS: Dict[int, str] = {
@@ -172,6 +166,7 @@ def render_ascii(
     show_path: bool = False,
     wall_color_idx: int = 0,
     pattern_color_idx: int = 0,
+    path_coords: Optional[Sequence[Coord]] = None,
 ) -> str:
     """Render the maze using seamless Unicode box-drawing walls.
 
@@ -180,6 +175,7 @@ def render_ascii(
         show_path: Whether to highlight the shortest path.
         wall_color_idx: Index into WALL_THEMES.
         pattern_color_idx: Index into PATTERN_COLORS.
+        path_coords: Optional precomputed shortest path as (x, y) coords.
 
     Returns:
         Multi-line ANSI string ready to print to a terminal.
@@ -193,7 +189,12 @@ def render_ascii(
 
     path_set: Set[Tuple[int, int]] = set()
     if show_path:
-        path_set = {(y, x) for x, y in generator.shortest_path_coords()}
+        coords = (
+            path_coords
+            if path_coords is not None
+            else generator.shortest_path_coords()
+        )
+        path_set = {(y, x) for x, y in coords}
 
     lines: List[str] = []
     for r in range(generator.height):
@@ -224,72 +225,3 @@ def render_ascii(
         )
     )
     return "\n".join(lines)
-
-
-def run_ascii_loop(
-    config: MazeConfig,
-    generator: MazeGenerator,
-    clear_screen: bool = True,
-) -> None:
-    """Run the interactive terminal HUD and command loop."""
-    show_path = False
-    wall_idx = 0
-    pattern_idx = 0
-    current_config = config
-    current_gen = generator
-
-    while True:
-        if clear_screen:
-            print(ANSI_CLEAR, end="")
-
-        theme_name, wall_ansi, _ = WALL_THEMES[wall_idx % len(WALL_THEMES)]
-        mode_label = "PERFECT" if current_config.perfect else "BRAIDED"
-        steps = len(current_gen.shortest_path())
-        seed_label = (
-            str(current_config.seed)
-            if current_config.seed is not None
-            else "rand"
-        )
-        print(
-            f"{ANSI_BOLD}{wall_ansi}A-MAZE-ING{ANSI_RESET}  "
-            f"{ANSI_DIM}|{ANSI_RESET} {current_config.width}x"
-            f"{current_config.height} "
-            f"{ANSI_DIM}|{ANSI_RESET} {mode_label} "
-            f"{ANSI_DIM}|{ANSI_RESET} seed:{seed_label} "
-            f"{ANSI_DIM}|{ANSI_RESET} path:{steps} "
-            f"{ANSI_DIM}|{ANSI_RESET} {theme_name}"
-        )
-        print(
-            render_ascii(
-                current_gen,
-                show_path=show_path,
-                wall_color_idx=wall_idx,
-                pattern_color_idx=pattern_idx,
-            )
-        )
-        print(
-            f"\n{COLOR_ENTRY}\u25c6 Entry{ANSI_RESET}  "
-            f"{COLOR_EXIT}\u2605 Exit{ANSI_RESET}  "
-            f"{ANSI_DIM}[1/r] Regen  [2/p] Path  [3/c] Theme  "
-            f"[t] 42  [4/q] Quit{ANSI_RESET}"
-        )
-        try:
-            choice = input("Choice: ").strip().lower()
-        except (EOFError, KeyboardInterrupt):
-            print()
-            break
-
-        if choice in {"1", "r"}:
-            new_seed: Optional[int] = random.randrange(1_000_000)
-            current_config = replace(current_config, seed=new_seed)
-            current_gen = MazeGenerator(current_config)
-            current_gen.generate()
-            current_gen.write_output(current_config.output_file)
-        elif choice in {"2", "p"}:
-            show_path = not show_path
-        elif choice in {"3", "c"}:
-            wall_idx = (wall_idx + 1) % len(WALL_THEMES)
-        elif choice == "t":
-            pattern_idx = (pattern_idx + 1) % len(PATTERN_COLORS)
-        elif choice in {"4", "q"}:
-            break
