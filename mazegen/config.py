@@ -5,6 +5,8 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Dict, Optional, Tuple
 
+from mazegen.grid import validate_dimensions
+
 MANDATORY_KEYS = frozenset({
     "WIDTH",
     "HEIGHT",
@@ -125,24 +127,10 @@ def _validate_bounds(
     output_file: str,
 ) -> None:
     """Validate semantic constraints on dimensions, coordinates, and path."""
-    if width <= 0 or height <= 0:
-        raise ConfigError(
-            f"WIDTH and HEIGHT must be positive (got {width}x{height})."
-        )
-    ex, ey = entry
-    if not (0 <= ex < width and 0 <= ey < height):
-        raise ConfigError(
-            f"ENTRY {entry} is out of bounds for {width}x{height} maze."
-        )
-    xx, xy = exit_
-    if not (0 <= xx < width and 0 <= xy < height):
-        raise ConfigError(
-            f"EXIT {exit_} is out of bounds for {width}x{height} maze."
-        )
-    if entry == exit_:
-        raise ConfigError(
-            f"ENTRY and EXIT must be different cells (both are {entry})."
-        )
+    try:
+        validate_dimensions(width, height, entry, exit_)
+    except ValueError as exc:
+        raise ConfigError(str(exc)) from exc
     if not output_file:
         raise ConfigError("OUTPUT_FILE cannot be empty.")
 
