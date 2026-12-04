@@ -6,7 +6,25 @@
 
 **A-Maze-ing** is a configurable maze generator, shortest-path solver, and interactive terminal visualizer written in Python 3.10+. It produces either perfect mazes (spanning trees with a single unique path between any two cells) or non-perfect mazes with loops and no $3 \times 3$ open areas, while embedding a closed `"42"` obstacle pattern in the center when grid dimensions allow.
 
-The generation engine lives in a standalone installable package (`mazegen`) decoupled from the terminal ASCII renderer.
+The generation engine lives in a standalone installable package (`mazegen`) completely decoupled from the terminal presentation layer (`display`).
+
+---
+
+## Project Architecture
+
+- `a_maze_ing.py` — CLI entry point orchestrating config parsing, generation, export, and the interactive loop.
+- `mazegen/` — Reusable, installable library package (no terminal/UI dependencies):
+  - `config.py` — `KEY=VALUE` configuration parser and validator (`MazeConfig`, `ConfigError`).
+  - `grid.py` — `Direction` wall bitflags, dimension validation, and wall/3×3/loop geometric helpers.
+  - `pattern.py` — Centered `"42"` obstacle pattern layout and omission checks.
+  - `algorithms.py` — Iterative DFS backtracker, connectivity bridging, and braiding/loop insertion.
+  - `solver.py` — BFS reachability and shortest-path computation (`N`/`E`/`S`/`W` and `(x, y)` coordinates).
+  - `serializer.py` — Uppercase hexadecimal grid encoding and output file writer.
+  - `generator.py` — `MazeGenerator` facade unifying the package behind a single public API.
+- `display/` — Presentation layer excluded from the `mazegen` wheel:
+  - `ascii_renderer.py` — Pure Unicode box-drawing ANSI renderer (`render_ascii`).
+  - `interactive.py` — Terminal HUD, keyboard controls, and regeneration loop (`run_ascii_loop`).
+- `tests/` — Unit tests organized per module (`config`, `pattern`, `generator`, `solver`, `serializer`, `renderer`).
 
 ---
 
