@@ -109,12 +109,27 @@ route = gen.shortest_path()
 gen.write_output("maze.txt")
 ```
 
-To build the installable wheel package from source:
+To rebuild and install the wheel package from source (a prebuilt `mazegen-1.0.0-py3-none-any.whl` is also provided at the repository root):
 
 ```bash
 python3 -m build
-pip install dist/mazegen-1.0.0-py3-none-any.whl
+pip install mazegen-1.0.0-py3-none-any.whl
 ```
+
+---
+
+## Team and Project Management
+
+- **Roles:**
+  - `eroque-d`: Core `mazegen` package architecture (config parser, grid bitflags, recursive backtracker, braiding/anti-3×3 rules, BFS solver, hexadecimal serializer) and packaging (`pyproject.toml`, wheel build).
+  - `jumoreir`: Terminal Unicode box-drawing renderer, interactive HUD/controls, edge-case testing, validation against `flake8`/`mypy --strict`, and documentation.
+- **Planning and Evolution:**
+  - Initially planned a single generator module alongside both graphical and terminal renderers. During development, we streamlined the scope to a rock-solid terminal experience and refactored the monolithic generator into cohesive single-responsibility modules (`grid`, `pattern`, `algorithms`, `solver`, `serializer`, `generator`) while moving `display/` outside `mazegen/` to guarantee true package independence.
+- **What Worked Well vs. What Could Be Improved:**
+  - *Worked well:* Strict typing (`mypy --strict`), modular decomposition matching evaluation topics, and automated unit tests per module caught edge cases early (small grids, `"42"` overlap, 3×3 open-area prevention).
+  - *Could be improved:* Decoupling the display layer and separating pure rendering from the interactive loop earlier in the cycle would have avoided a late refactor.
+- **Tools Used:**
+  - Python 3.10+, `venv`, `pip`, `build` (`setuptools`), `flake8`, `mypy --strict`, `unittest`, `Makefile`, and Git with Conventional Commits.
 
 ---
 
@@ -124,4 +139,4 @@ pip install dist/mazegen-1.0.0-py3-none-any.whl
   - *Mazes for Programmers* (Jamis Buck) — Recursive Backtracker and Braiding algorithms.
   - Python `enum.IntFlag`, `collections.deque`, and PEP 621 `pyproject.toml` documentation.
 - **AI Usage:**
-  - AI assistance was used to structure planning documents, scaffold unit tests, and verify edge-case handling against `flake8` and `mypy --strict`.
+  - AI assistance was used to help design the project's modular architecture, organize the directory structure (`mazegen/`, `display/`, `tests/`), generate unit tests, write PEP 257 docstrings, and verify edge-case handling against `flake8` and `mypy --strict`.
