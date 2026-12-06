@@ -1,4 +1,4 @@
-"""Unit tests for mazegen.generator and carving invariants."""
+"""Testes unitários para mazegen.generator e invariantes de geração."""
 
 from __future__ import annotations
 
@@ -15,10 +15,10 @@ from mazegen.grid import (
 
 
 class TestMazeGenerator(unittest.TestCase):
-    """Verify wall coherence, modes, reproducibility, and connectivity."""
+    """Verifica coerência de paredes, modos, seed e conectividade."""
 
     def _assert_coherent(self, gen: MazeGenerator) -> None:
-        """Assert every shared wall agrees on both neighbouring cells."""
+        """Garante que toda parede compartilhada concorde nos dois lados."""
         for r in range(gen.height):
             for c in range(gen.width):
                 mask = gen.grid[r][c]
@@ -33,13 +33,13 @@ class TestMazeGenerator(unittest.TestCase):
                         )
 
     def _assert_no_3x3_open(self, gen: MazeGenerator) -> None:
-        """Assert no 3x3 subgrid is completely free of internal walls."""
+        """Garante ausência de qualquer subgrade 3x3 totalmente aberta."""
         for r in range(gen.height - 2):
             for c in range(gen.width - 2):
                 self.assertFalse(is_square_fully_open(gen.grid, r, c))
 
     def _trace_path(self, gen: MazeGenerator, path: str) -> None:
-        """Verify each step in path crosses an open wall and hits exit."""
+        """Verifica que cada passo cruza parede aberta até a saída."""
         letter_to_dir = {d.letter: d for d in Direction}
         row, col = gen.entry_cell
         for char in path:
@@ -51,7 +51,7 @@ class TestMazeGenerator(unittest.TestCase):
         self.assertEqual((row, col), gen.exit_cell)
 
     def test_seed_reproducibility(self) -> None:
-        """Identical seeds produce identical hexadecimal grids and paths."""
+        """Sementes iguais produzem grades hex e caminhos idênticos."""
         g1 = MazeGenerator(width=15, height=12, exit=(14, 11), seed=1234)
         g2 = MazeGenerator(width=15, height=12, exit=(14, 11), seed=1234)
         g1.generate()
@@ -60,7 +60,7 @@ class TestMazeGenerator(unittest.TestCase):
         self.assertEqual(g1.shortest_path(), g2.shortest_path())
 
     def test_perfect_mode_is_spanning_tree(self) -> None:
-        """Perfect mode has zero loops, coherent walls, and valid path."""
+        """Modo perfeito gera zero loops, paredes coerentes e caminho."""
         gen = MazeGenerator(
             width=20,
             height=15,
@@ -78,7 +78,7 @@ class TestMazeGenerator(unittest.TestCase):
         self._trace_path(gen, path)
 
     def test_braided_mode_has_loops_and_no_3x3(self) -> None:
-        """Non-perfect mode creates loops while preventing 3x3 open areas."""
+        """Modo não perfeito cria loops sem gerar áreas abertas 3x3."""
         gen = MazeGenerator(
             width=20,
             height=15,
@@ -96,7 +96,7 @@ class TestMazeGenerator(unittest.TestCase):
         self._trace_path(gen, path)
 
     def test_pattern_42_cells_remain_fully_closed(self) -> None:
-        """Reserved '42' cells keep all four walls closed after carving."""
+        """Células reservadas do '42' mantêm todas as paredes fechadas."""
         gen = MazeGenerator(width=20, height=15, exit=(19, 14), seed=7)
         gen.generate()
         self.assertTrue(len(gen.blocked_cells) > 0)

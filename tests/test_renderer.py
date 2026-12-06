@@ -1,4 +1,4 @@
-"""Unit tests for the decoupled terminal ASCII renderer."""
+"""Testes unitários para o renderizador ASCII desacoplado."""
 
 from __future__ import annotations
 
@@ -9,10 +9,10 @@ from mazegen.generator import MazeGenerator
 
 
 class TestAsciiRenderer(unittest.TestCase):
-    """Verify ASCII rendering dimensions and shortest-path toggle."""
+    """Verifica dimensões da renderização ASCII e alternância do caminho."""
 
     def test_ascii_render_dimensions_and_path(self) -> None:
-        """ASCII canvas has 2*height + 1 lines and toggles path markers."""
+        """Canvas ASCII tem 2*height + 1 linhas e alterna marcadores."""
         gen = MazeGenerator(
             width=12,
             height=10,
@@ -28,7 +28,7 @@ class TestAsciiRenderer(unittest.TestCase):
         self.assertNotEqual(rendered_no_path, rendered_with_path)
 
     def test_precomputed_path_coords_matches_default(self) -> None:
-        """Passing precomputed path coordinates produces identical output."""
+        """Passar coordenadas pré-calculadas gera saída idêntica."""
         gen = MazeGenerator(
             width=12,
             height=10,

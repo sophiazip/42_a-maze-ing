@@ -1,4 +1,4 @@
-"""Unit tests for mazegen.config."""
+"""Testes unitários para o módulo mazegen.config."""
 
 from __future__ import annotations
 
@@ -10,10 +10,10 @@ from mazegen.config import ConfigError, parse_config
 
 
 class TestConfigParser(unittest.TestCase):
-    """Verify valid parsing and semantic validation of config files."""
+    """Verifica parsing válido e validação semântica da configuração."""
 
     def _write_temp(self, content: str) -> str:
-        """Write temporary config text and return its path."""
+        """Grava um arquivo de configuração temporário e retorna o path."""
         handle = tempfile.NamedTemporaryFile(
             mode="w", suffix=".txt", delete=False, encoding="utf-8"
         )
@@ -23,9 +23,9 @@ class TestConfigParser(unittest.TestCase):
         return handle.name
 
     def test_valid_config_parses(self) -> None:
-        """Valid mandatory and optional keys return a MazeConfig."""
+        """Chaves obrigatórias e opcionais válidas geram MazeConfig."""
         path = self._write_temp(
-            "# Sample comment\n"
+            "# Comentário de exemplo\n"
             "WIDTH=20\n"
             "HEIGHT=15\n"
             "ENTRY=0,0\n"
@@ -44,12 +44,12 @@ class TestConfigParser(unittest.TestCase):
         self.assertEqual(cfg.seed, 42)
 
     def test_missing_file_raises_config_error(self) -> None:
-        """Non-existent path raises ConfigError."""
+        """Caminho inexistente lança ConfigError."""
         with self.assertRaises(ConfigError):
             parse_config("/tmp/non_existent_a_maze_ing_cfg.txt")
 
     def test_missing_mandatory_key_raises(self) -> None:
-        """Missing EXIT key raises ConfigError."""
+        """Ausência da chave EXIT lança ConfigError."""
         path = self._write_temp(
             "WIDTH=10\nHEIGHT=10\nENTRY=0,0\n"
             "OUTPUT_FILE=out.txt\nPERFECT=True\n"
@@ -58,7 +58,7 @@ class TestConfigParser(unittest.TestCase):
             parse_config(path)
 
     def test_out_of_bounds_entry_raises(self) -> None:
-        """Coordinates outside maze dimensions raise ConfigError."""
+        """Coordenadas fora dos limites da grade lançam ConfigError."""
         path = self._write_temp(
             "WIDTH=10\nHEIGHT=10\nENTRY=10,0\nEXIT=5,5\n"
             "OUTPUT_FILE=out.txt\nPERFECT=True\n"
@@ -67,7 +67,7 @@ class TestConfigParser(unittest.TestCase):
             parse_config(path)
 
     def test_same_entry_and_exit_raises(self) -> None:
-        """Identical entry and exit raise ConfigError."""
+        """Entrada e saída idênticas lançam ConfigError."""
         path = self._write_temp(
             "WIDTH=10\nHEIGHT=10\nENTRY=2,2\nEXIT=2,2\n"
             "OUTPUT_FILE=out.txt\nPERFECT=True\n"

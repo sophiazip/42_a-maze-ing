@@ -1,4 +1,4 @@
-"""Unit tests for mazegen.solver."""
+"""Testes unitários para o módulo mazegen.solver."""
 
 from __future__ import annotations
 
@@ -14,16 +14,16 @@ from mazegen.solver import (
 
 
 class TestMazeSolver(unittest.TestCase):
-    """Verify BFS reachability and shortest-path computation."""
+    """Verifica alcançabilidade e cálculo do menor caminho por BFS."""
 
     def test_shortest_path_prefers_shorter_branch(self) -> None:
-        """BFS chooses the shortest route when multiple paths exist."""
+        """BFS escolhe a rota mais curta quando existem múltiplos ramos."""
         grid = create_closed_grid(3, 2)
-        # Direct top route: (0,0) -> (0,1) -> (0,2) -> (1,2) [3 steps]
+        # Rota superior: (0,0) -> (0,1) -> (0,2) -> (1,2) [3 passos]
         remove_wall(grid, (0, 0), (0, 1), Direction.EAST)
         remove_wall(grid, (0, 1), (0, 2), Direction.EAST)
         remove_wall(grid, (0, 2), (1, 2), Direction.SOUTH)
-        # Alternate bottom route: (0,0) -> (1,0) -> (1,1) -> (1,2) [3 steps]
+        # Rota inferior alternativa: (0,0) -> (1,0) -> (1,1) -> (1,2)
         remove_wall(grid, (0, 0), (1, 0), Direction.SOUTH)
         remove_wall(grid, (1, 0), (1, 1), Direction.EAST)
         remove_wall(grid, (1, 1), (1, 2), Direction.EAST)
@@ -36,13 +36,13 @@ class TestMazeSolver(unittest.TestCase):
         self.assertEqual(len(coords), 4)
 
     def test_unreachable_returns_empty_string(self) -> None:
-        """Closed target cell produces an empty shortest path."""
+        """Célula de destino isolada retorna caminho vazio."""
         grid = create_closed_grid(2, 2)
         self.assertEqual(shortest_path(grid, (0, 0), (1, 1)), "")
         self.assertEqual(reachable_from(grid, (0, 0)), {(0, 0)})
 
     def test_path_to_coords_maps_directions(self) -> None:
-        """NESW sequence converts accurately to (x, y) coordinates."""
+        """Sequência NESW é convertida corretamente em coordenadas (x, y)."""
         coords = path_to_coords((1, 1), "ESWN")
         self.assertEqual(coords, [(1, 1), (2, 1), (2, 2), (1, 2), (1, 1)])
 
