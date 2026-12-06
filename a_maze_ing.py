@@ -1,4 +1,4 @@
-"""Main CLI entry point for A-Maze-ing."""
+"""Ponto de entrada CLI principal do projeto A-Maze-ing."""
 
 from __future__ import annotations
 
@@ -12,20 +12,20 @@ from mazegen.generator import MazeGenerator
 
 
 def _build_parser() -> argparse.ArgumentParser:
-    """Create the command-line argument parser."""
+    """Cria o parser de argumentos de linha de comando."""
     parser = argparse.ArgumentParser(
         prog="a_maze_ing.py",
-        description="Generate, solve, and display a maze from a config file.",
+        description="Gera, resolve e exibe um labirinto a partir de config.",
     )
     parser.add_argument(
         "config",
-        help="Path to the maze configuration file (e.g., config.txt).",
+        help="Caminho do arquivo de configuração (ex.: config.txt).",
     )
     return parser
 
 
 def main(argv: Optional[List[str]] = None) -> int:
-    """Parse arguments, generate the maze, write output, and launch UI."""
+    """Processa argumentos, gera o labirinto, salva saída e abre a UI."""
     parser = _build_parser()
     try:
         args = parser.parse_args(argv)

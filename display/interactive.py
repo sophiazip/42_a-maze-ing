@@ -1,4 +1,4 @@
-"""Interactive terminal HUD and command loop for A-Maze-ing."""
+"""HUD interativo de terminal e loop de comandos do A-Maze-ing."""
 
 from __future__ import annotations
 
@@ -28,7 +28,7 @@ def _format_hud(
     steps: int,
     wall_idx: int,
 ) -> str:
-    """Build the single-line header summarizing current maze state."""
+    """Monta o cabeçalho de uma linha com o resumo do estado atual."""
     theme_name, wall_ansi, _ = WALL_THEMES[wall_idx % len(WALL_THEMES)]
     mode_label = "PERFECT" if config.perfect else "BRAIDED"
     seed_label = str(config.seed) if config.seed is not None else "rand"
@@ -43,7 +43,7 @@ def _format_hud(
 
 
 def _format_controls() -> str:
-    """Build the footer legend and keyboard controls."""
+    """Monta o rodapé com legenda e atalhos de teclado."""
     return (
         f"\n{COLOR_ENTRY}\u25c6 Entry{ANSI_RESET}  "
         f"{COLOR_EXIT}\u2605 Exit{ANSI_RESET}  "
@@ -53,7 +53,7 @@ def _format_controls() -> str:
 
 
 def _regenerate(config: MazeConfig) -> Tuple[MazeConfig, MazeGenerator]:
-    """Create a fresh maze with a new random seed and persist output."""
+    """Cria um novo labirinto com semente aleatória e salva a saída."""
     new_seed: Optional[int] = random.randrange(1_000_000)
     next_config = replace(config, seed=new_seed)
     next_gen = MazeGenerator(next_config)
@@ -67,7 +67,7 @@ def run_ascii_loop(
     generator: MazeGenerator,
     clear_screen: bool = True,
 ) -> None:
-    """Run the interactive terminal HUD and command loop."""
+    """Executa o loop interativo de visualização e comandos no terminal."""
     show_path = False
     wall_idx = 0
     pattern_idx = 0

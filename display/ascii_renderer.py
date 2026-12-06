@@ -1,4 +1,4 @@
-"""Pure Unicode box-drawing ANSI renderer for A-Maze-ing."""
+"""Renderizador ANSI puro com caracteres Unicode box-drawing."""
 
 from __future__ import annotations
 
@@ -9,7 +9,7 @@ from mazegen.grid import Coord, Direction
 
 ANSI_RESET = "\033[0m"
 
-# (name, wall_ansi, path_ansi)
+# (nome, ansi_parede, ansi_caminho)
 WALL_THEMES: Tuple[Tuple[str, str, str], ...] = (
     ("Emerald", "\033[92m", "\033[96m"),
     ("Nordic", "\033[97m", "\033[94m"),
@@ -29,7 +29,7 @@ PATTERN_COLORS: Tuple[Tuple[str, str], ...] = (
 COLOR_ENTRY = "\033[92;1m"
 COLOR_EXIT = "\033[91;1m"
 
-# Vertex bitmask: 1=Up, 2=Right, 4=Down, 8=Left
+# Máscara do vértice: 1=Cima, 2=Direita, 4=Baixo, 8=Esquerda
 JUNCTION_GLYPHS: Dict[int, str] = {
     0: " ",
     1: "\u2579",   # ╹
@@ -60,7 +60,7 @@ PATH_BRIDGE_V = " \u2022 "
 
 
 def _has_horizontal_wall(gen: MazeGenerator, vr: int, col: int) -> bool:
-    """Return True if a horizontal wall exists above cell (vr, col)."""
+    """Retorna True se houver parede horizontal acima de (vr, col)."""
     if vr == 0:
         return bool(gen.grid[0][col] & int(Direction.NORTH))
     if vr == gen.height:
@@ -69,7 +69,7 @@ def _has_horizontal_wall(gen: MazeGenerator, vr: int, col: int) -> bool:
 
 
 def _has_vertical_wall(gen: MazeGenerator, row: int, vc: int) -> bool:
-    """Return True if a vertical wall exists left of cell (row, vc)."""
+    """Retorna True se houver parede vertical à esquerda de (row, vc)."""
     if vc == 0:
         return bool(gen.grid[row][0] & int(Direction.WEST))
     if vc == gen.width:
@@ -78,7 +78,7 @@ def _has_vertical_wall(gen: MazeGenerator, row: int, vc: int) -> bool:
 
 
 def _vertex_glyph(gen: MazeGenerator, vr: int, vc: int) -> str:
-    """Compute the exact heavy box-drawing junction at vertex (vr, vc)."""
+    """Calcula o glifo box-drawing exato da junção no vértice (vr, vc)."""
     mask = 0
     if vr > 0 and _has_vertical_wall(gen, vr - 1, vc):
         mask |= 1
@@ -99,7 +99,7 @@ def _render_horizontal_border(
     path_set: Set[Tuple[int, int]],
     show_path: bool,
 ) -> str:
-    """Render vertex row vr and horizontal wall segments between cells."""
+    """Renderiza a linha de vértices vr e segmentos horizontais."""
     parts: List[str] = []
     for vc in range(gen.width + 1):
         parts.append(f"{wall_ansi}{_vertex_glyph(gen, vr, vc)}{ANSI_RESET}")
@@ -127,7 +127,7 @@ def _render_cell_row(
     path_set: Set[Tuple[int, int]],
     show_path: bool,
 ) -> str:
-    """Render cell row with vertical walls, entry/exit, '42', and path."""
+    """Renderiza a linha de células com paredes, entrada, saída e '42'."""
     parts: List[str] = []
     entry_rc = gen.entry_cell
     exit_rc = gen.exit_cell
@@ -168,17 +168,17 @@ def render_ascii(
     pattern_color_idx: int = 0,
     path_coords: Optional[Sequence[Coord]] = None,
 ) -> str:
-    """Render the maze using seamless Unicode box-drawing walls.
+    """Renderiza o labirinto usando paredes contínuas Unicode box-drawing.
 
     Args:
-        generator: Generated MazeGenerator instance.
-        show_path: Whether to highlight the shortest path.
-        wall_color_idx: Index into WALL_THEMES.
-        pattern_color_idx: Index into PATTERN_COLORS.
-        path_coords: Optional precomputed shortest path as (x, y) coords.
+        generator: Instância já gerada de MazeGenerator.
+        show_path: Define se o menor caminho será destacado.
+        wall_color_idx: Índice do tema em WALL_THEMES.
+        pattern_color_idx: Índice da cor em PATTERN_COLORS.
+        path_coords: Coordenadas (x, y) pré-calculadas do menor caminho.
 
     Returns:
-        Multi-line ANSI string ready to print to a terminal.
+        String ANSI multilinha pronta para impressão no terminal.
     """
     _name, wall_ansi, path_ansi = WALL_THEMES[
         wall_color_idx % len(WALL_THEMES)

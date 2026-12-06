@@ -1,4 +1,4 @@
-"""Terminal presentation layer decoupled from the mazegen package."""
+"""Camada de apresentação em terminal desacoplada do pacote mazegen."""
 
 from display.ascii_renderer import (
     PATTERN_COLORS,
