@@ -1,4 +1,4 @@
-"""Hexadecimal serialization and file export for A-Maze-ing."""
+"""Serialização hexadecimal e exportação de arquivo do A-Maze-ing."""
 
 from __future__ import annotations
 
@@ -8,7 +8,7 @@ from mazegen.grid import Coord, Grid
 
 
 def to_hex_rows(grid: Grid) -> List[str]:
-    """Serialize the maze grid as uppercase hexadecimal strings."""
+    """Serializa a grade do labirinto em strings hexadecimais maiúsculas."""
     return ["".join(f"{cell:X}" for cell in row) for row in grid]
 
 
@@ -18,7 +18,7 @@ def format_maze_output(
     exit_: Coord,
     path: str,
 ) -> str:
-    """Format the hexadecimal grid, coordinates, and shortest path as text."""
+    """Formata a grade hex, coordenadas e menor caminho como texto."""
     lines = to_hex_rows(grid)
     lines.append("")
     lines.append(f"{entry[0]},{entry[1]}")
@@ -34,7 +34,7 @@ def write_maze_output(
     exit_: Coord,
     path: str,
 ) -> None:
-    """Write the formatted maze output to filepath."""
+    """Grava a saída formatada do labirinto no caminho informado."""
     content = format_maze_output(grid, entry, exit_, path)
     with open(filepath, "w", encoding="utf-8") as stream:
         stream.write(content)

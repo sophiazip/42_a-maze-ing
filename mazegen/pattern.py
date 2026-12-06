@@ -1,4 +1,4 @@
-"""Centered '42' obstacle pattern computation for A-Maze-ing."""
+"""Cálculo do padrão centralizado de obstáculos '42' do A-Maze-ing."""
 
 from __future__ import annotations
 
@@ -21,18 +21,18 @@ def compute_pattern_cells(
     entry_cell: Cell,
     exit_cell: Cell,
 ) -> Tuple[Set[Cell], Optional[str]]:
-    """Compute centered '42' obstacle cells and an optional omission notice.
+    """Calcula as células do padrão '42' e um aviso opcional de omissão.
 
     Args:
-        width: Maze width in cells.
-        height: Maze height in cells.
-        entry_cell: Entry position as (row, col).
-        exit_cell: Exit position as (row, col).
+        width: Largura do labirinto em células.
+        height: Altura do labirinto em células.
+        entry_cell: Posição da entrada como (linha, coluna).
+        exit_cell: Posição da saída como (linha, coluna).
 
     Returns:
-        A tuple of (blocked_cells, warning_message). When the maze is too small
-        or entry/exit overlaps the pattern, blocked_cells is empty and
-        warning_message explains why.
+        Uma tupla (blocked_cells, warning_message). Quando a grade é
+        pequena demais ou há sobreposição com entrada/saída, retorna
+        conjunto vazio e a mensagem explicativa.
     """
     pat_h = len(PATTERN_42)
     pat_w = len(PATTERN_42[0])

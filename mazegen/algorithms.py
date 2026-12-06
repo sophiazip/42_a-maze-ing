@@ -1,4 +1,4 @@
-"""Maze carving algorithms for perfect and braided modes."""
+"""Algoritmos de escavação de labirintos nos modos perfeito e braided."""
 
 from __future__ import annotations
 
@@ -24,7 +24,7 @@ def carve_backtracker(
     blocked: Set[Cell],
     rng: random.Random,
 ) -> None:
-    """Carve a spanning tree using an iterative DFS stack."""
+    """Escava uma árvore geradora usando DFS iterativo com pilha."""
     height = len(grid)
     width = len(grid[0]) if height else 0
     visited: Set[Cell] = set(blocked)
@@ -54,7 +54,7 @@ def ensure_full_connectivity(
     start: Cell,
     blocked: Set[Cell],
 ) -> None:
-    """Connect any disconnected playable components to start's region."""
+    """Conecta qualquer componente jogável desconexo à região de start."""
     height = len(grid)
     width = len(grid[0]) if height else 0
     playable = {
@@ -89,7 +89,7 @@ def braid_and_add_loops(
     rng: random.Random,
     min_loops: int = 2,
 ) -> None:
-    """Eliminate dead-ends and guarantee at least min_loops without 3x3s."""
+    """Remove becos sem saída e garante ao menos min_loops sem áreas 3x3."""
     height = len(grid)
     width = len(grid[0]) if height else 0
     playable = [
@@ -105,7 +105,7 @@ def braid_and_add_loops(
             continue
         candidates = closed_playable_neighbors(grid, blocked, cell)
         rng.shuffle(candidates)
-        # Prefer merging two dead-ends to reduce dead-end count faster.
+        # Prioriza unir dois becos sem saída para reduzir dead-ends mais cedo.
         candidates.sort(
             key=lambda item: open_passages_count(grid, item[1]) != 1
         )

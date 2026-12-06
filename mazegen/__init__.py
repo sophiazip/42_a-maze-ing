@@ -1,4 +1,4 @@
-"""Reusable maze generation package for A-Maze-ing."""
+"""Pacote reutilizável de geração de labirintos para o A-Maze-ing."""
 
 from mazegen.config import ConfigError, MazeConfig, parse_config
 from mazegen.generator import MazeGenerator

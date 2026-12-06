@@ -1,4 +1,4 @@
-"""Configuration file parser and validator for A-Maze-ing."""
+"""Parser e validador do arquivo de configuração do A-Maze-ing."""
 
 from __future__ import annotations
 
@@ -20,21 +20,21 @@ OPTIONAL_KEYS = frozenset({"SEED"})
 
 
 class ConfigError(Exception):
-    """Raised when the configuration file is missing, malformed, or invalid."""
+    """Exceção lançada quando o arquivo de configuração é inválido."""
 
 
 @dataclass(frozen=True)
 class MazeConfig:
-    """Validated maze generation and display configuration.
+    """Configuração validada de geração e exibição do labirinto.
 
     Attributes:
-        width: Maze width in cells.
-        height: Maze height in cells.
-        entry: Entry coordinates as (x, y).
-        exit: Exit coordinates as (x, y).
-        output_file: Path where the generated maze is written.
-        perfect: True for a perfect maze, False for a maze with loops.
-        seed: Optional integer seed for reproducible generation.
+        width: Largura do labirinto em células.
+        height: Altura do labirinto em células.
+        entry: Coordenadas da entrada no formato (x, y).
+        exit: Coordenadas da saída no formato (x, y).
+        output_file: Caminho do arquivo onde o labirinto será salvo.
+        perfect: True para labirinto perfeito, False para modo com loops.
+        seed: Semente inteira opcional para reprodutibilidade.
     """
 
     width: int
@@ -47,7 +47,7 @@ class MazeConfig:
 
 
 def _parse_int(raw: str, key: str) -> int:
-    """Parse an integer value for a given configuration key."""
+    """Converte o valor bruto de uma chave de configuração para inteiro."""
     try:
         return int(raw)
     except ValueError as exc:
@@ -57,7 +57,7 @@ def _parse_int(raw: str, key: str) -> int:
 
 
 def _parse_bool(raw: str, key: str) -> bool:
-    """Parse a boolean value for a given configuration key."""
+    """Converte o valor bruto de uma chave de configuração para booleano."""
     lowered = raw.strip().lower()
     if lowered in {"true", "1", "yes"}:
         return True
@@ -69,7 +69,7 @@ def _parse_bool(raw: str, key: str) -> bool:
 
 
 def _parse_coords(raw: str, key: str) -> Tuple[int, int]:
-    """Parse an 'x,y' coordinate pair for a given configuration key."""
+    """Converte um par de coordenadas 'x,y' para uma tupla de inteiros."""
     parts = [part.strip() for part in raw.split(",")]
     if len(parts) != 2:
         raise ConfigError(
@@ -84,7 +84,7 @@ def _parse_coords(raw: str, key: str) -> Tuple[int, int]:
 
 
 def _read_raw_pairs(path: str) -> Dict[str, str]:
-    """Read raw KEY=VALUE pairs from a configuration file."""
+    """Lê os pares brutos CHAVE=VALOR do arquivo de configuração."""
     pairs: Dict[str, str] = {}
     try:
         with open(path, encoding="utf-8") as stream:
@@ -126,7 +126,7 @@ def _validate_bounds(
     exit_: Tuple[int, int],
     output_file: str,
 ) -> None:
-    """Validate semantic constraints on dimensions, coordinates, and path."""
+    """Valida restrições semânticas de dimensões, coordenadas e caminho."""
     try:
         validate_dimensions(width, height, entry, exit_)
     except ValueError as exc:
@@ -136,16 +136,16 @@ def _validate_bounds(
 
 
 def parse_config(path: str) -> MazeConfig:
-    """Parse and validate a maze configuration file.
+    """Lê e valida um arquivo de configuração de labirinto.
 
     Args:
-        path: Path to the configuration file.
+        path: Caminho para o arquivo de configuração.
 
     Returns:
-        A validated MazeConfig instance.
+        Uma instância validada de MazeConfig.
 
     Raises:
-        ConfigError: If the file cannot be read or contains invalid settings.
+        ConfigError: Se o arquivo não puder ser lido ou tiver erros.
     """
     pairs = _read_raw_pairs(path)
     missing = sorted(MANDATORY_KEYS - pairs.keys())

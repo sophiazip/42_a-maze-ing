@@ -1,4 +1,4 @@
-"""Standalone maze generator facade for A-Maze-ing."""
+"""Fachada reutilizável do gerador de labirintos A-Maze-ing."""
 
 from __future__ import annotations
 
@@ -24,10 +24,10 @@ from mazegen.solver import shortest_path, shortest_path_coords
 
 
 class MazeGenerator:
-    """Configurable maze generator supporting perfect and braided modes.
+    """Gerador configurável de labirintos nos modos perfeito e braided.
 
-    Can be instantiated either from a :class:`MazeConfig` object or via keyword
-    parameters for standalone reuse in external projects.
+    Pode ser instanciado a partir de um objeto :class:`MazeConfig` ou por
+    parâmetros nomeados para reutilização direta em projetos externos.
     """
 
     def __init__(
@@ -41,7 +41,7 @@ class MazeGenerator:
         perfect: bool = True,
         seed: Optional[int] = None,
     ) -> None:
-        """Initialize the maze grid and reserve the '42' obstacle cells."""
+        """Inicializa a grade do labirinto e reserva o padrão '42'."""
         if config is not None:
             self.width = config.width
             self.height = config.height
@@ -69,16 +69,16 @@ class MazeGenerator:
 
     @property
     def entry_cell(self) -> Cell:
-        """Return entry position as internal (row, col)."""
+        """Retorna a posição da entrada no formato interno (linha, coluna)."""
         return (self.entry[1], self.entry[0])
 
     @property
     def exit_cell(self) -> Cell:
-        """Return exit position as internal (row, col)."""
+        """Retorna a posição da saída no formato interno (linha, coluna)."""
         return (self.exit[1], self.exit[0])
 
     def generate(self) -> None:
-        """Generate the maze using iterative recursive backtracker."""
+        """Gera o labirinto usando recursive backtracker iterativo."""
         self.grid = create_closed_grid(self.width, self.height)
         carve_backtracker(
             self.grid, self.entry_cell, self.blocked_cells, self._rng
@@ -91,18 +91,18 @@ class MazeGenerator:
         self._generated = True
 
     def shortest_path(self) -> str:
-        """Compute the shortest valid path from entry to exit as NESW text."""
+        """Calcula o menor caminho da entrada até a saída em texto NESW."""
         return shortest_path(self.grid, self.entry_cell, self.exit_cell)
 
     def shortest_path_coords(self) -> List[Coord]:
-        """Return ordered (x, y) coordinates along the shortest path."""
+        """Retorna as coordenadas (x, y) ordenadas do menor caminho."""
         return shortest_path_coords(self.grid, self.entry, self.exit)
 
     def to_hex_rows(self) -> List[str]:
-        """Serialize the maze grid as uppercase hexadecimal strings."""
+        """Serializa a grade em linhas hexadecimais maiúsculas."""
         return to_hex_rows(self.grid)
 
     def write_output(self, filepath: str, path: Optional[str] = None) -> None:
-        """Write the hexadecimal grid, coordinates, and shortest path."""
+        """Grava a grade hex, coordenadas e menor caminho em arquivo."""
         route = self.shortest_path() if path is None else path
         write_maze_output(filepath, self.grid, self.entry, self.exit, route)

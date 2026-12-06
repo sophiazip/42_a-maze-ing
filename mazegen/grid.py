@@ -1,17 +1,17 @@
-"""Grid types, wall bitflags, and geometric helpers for A-Maze-ing."""
+"""Tipos da grade, bitflags de paredes e auxiliares geométricos."""
 
 from __future__ import annotations
 
 from enum import IntFlag
 from typing import Dict, List, Set, Tuple
 
-Cell = Tuple[int, int]  # (row, col)
+Cell = Tuple[int, int]  # (linha, coluna)
 Coord = Tuple[int, int]  # (x, y)
 Grid = List[List[int]]
 
 
 class Direction(IntFlag):
-    """Cardinal wall bitflags matching the hexadecimal output specification."""
+    """Bitflags das direções cardinais conforme a especificação hex."""
 
     NORTH = 1
     EAST = 2
@@ -20,17 +20,17 @@ class Direction(IntFlag):
 
     @property
     def opposite(self) -> "Direction":
-        """Return the opposite cardinal direction."""
+        """Retorna a direção cardinal oposta."""
         return OPPOSITE_DIRECTION[self]
 
     @property
     def step(self) -> Cell:
-        """Return the (d_row, d_col) offset for this direction."""
+        """Retorna o deslocamento (d_linha, d_coluna) desta direção."""
         return DIRECTION_STEPS[self]
 
     @property
     def letter(self) -> str:
-        """Return the single-letter code ('N', 'E', 'S', 'W')."""
+        """Retorna a letra única ('N', 'E', 'S', 'W') da direção."""
         return DIRECTION_LETTERS[self]
 
 
@@ -73,7 +73,7 @@ def validate_dimensions(
     entry: Coord,
     exit_: Coord,
 ) -> None:
-    """Validate maze dimensions and entry/exit coordinate bounds."""
+    """Valida dimensões do labirinto e limites de entrada e saída."""
     if width <= 0 or height <= 0:
         raise ValueError(
             f"WIDTH and HEIGHT must be positive (got {width}x{height})."
@@ -95,12 +95,12 @@ def validate_dimensions(
 
 
 def create_closed_grid(width: int, height: int) -> Grid:
-    """Create a width x height grid with all four walls closed on each cell."""
+    """Cria uma grade width x height com todas as paredes fechadas."""
     return [[ALL_WALLS for _ in range(width)] for _ in range(height)]
 
 
 def in_bounds(width: int, height: int, row: int, col: int) -> bool:
-    """Return True when (row, col) lies within a width x height grid."""
+    """Retorna True se (row, col) estiver dentro dos limites da grade."""
     return 0 <= row < height and 0 <= col < width
 
 
@@ -110,7 +110,7 @@ def remove_wall(
     cell_b: Cell,
     direction: Direction,
 ) -> None:
-    """Open the shared wall between two adjacent cells atomically."""
+    """Abre a parede compartilhada entre duas células adjacentes."""
     r1, c1 = cell_a
     r2, c2 = cell_b
     grid[r1][c1] &= ~int(direction)
@@ -123,7 +123,7 @@ def playable_neighbors(
     blocked: Set[Cell],
     cell: Cell,
 ) -> List[Tuple[Direction, Cell]]:
-    """Return in-bounds non-blocked neighbours with their directions."""
+    """Retorna vizinhos válidos não bloqueados com suas direções."""
     row, col = cell
     result: List[Tuple[Direction, Cell]] = []
     for direction in Direction:
@@ -135,7 +135,7 @@ def playable_neighbors(
 
 
 def open_passages_count(grid: Grid, cell: Cell) -> int:
-    """Return the number of open passages leaving cell."""
+    """Retorna a quantidade de passagens abertas saindo da célula."""
     row, col = cell
     return sum(
         1
@@ -149,7 +149,7 @@ def closed_playable_neighbors(
     blocked: Set[Cell],
     cell: Cell,
 ) -> List[Tuple[Direction, Cell]]:
-    """Return closed walls bordering a playable neighbour."""
+    """Retorna paredes fechadas que fazem divisa com células jogáveis."""
     height = len(grid)
     width = len(grid[0]) if height else 0
     row, col = cell
@@ -161,7 +161,7 @@ def closed_playable_neighbors(
 
 
 def is_square_fully_open(grid: Grid, top_row: int, left_col: int) -> bool:
-    """Return True if a 3x3 block has all internal walls removed."""
+    """Retorna True se um bloco 3x3 estiver sem nenhuma parede interna."""
     for dr in range(3):
         for dc in range(3):
             r, c = top_row + dr, left_col + dc
@@ -178,7 +178,7 @@ def creates_open_area(
     cell_b: Cell,
     direction: Direction,
 ) -> bool:
-    """Return True if opening cell_a <-> cell_b creates a 3x3 open area."""
+    """Retorna True se abrir cell_a <-> cell_b criar área aberta 3x3."""
     height = len(grid)
     width = len(grid[0]) if height else 0
     r1, c1 = cell_a
@@ -206,7 +206,7 @@ def creates_open_area(
 
 
 def loop_count(grid: Grid, blocked: Set[Cell]) -> int:
-    """Compute cyclomatic complexity (edges - nodes + 1) of the maze."""
+    """Calcula a complexidade ciclomática (arestas - nós + 1) da grade."""
     height = len(grid)
     width = len(grid[0]) if height else 0
     playable = [

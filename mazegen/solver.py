@@ -1,4 +1,4 @@
-"""Breadth-first search (BFS) reachability and shortest-path solver."""
+"""Busca em largura (BFS) para alcançabilidade e menor caminho."""
 
 from __future__ import annotations
 
@@ -16,7 +16,7 @@ from mazegen.grid import (
 
 
 def reachable_from(grid: Grid, start: Cell) -> Set[Cell]:
-    """Return all cells reachable from start via open passages."""
+    """Retorna todas as células alcançáveis a partir de start."""
     height = len(grid)
     width = len(grid[0]) if height else 0
     seen: Set[Cell] = {start}
@@ -35,7 +35,7 @@ def reachable_from(grid: Grid, start: Cell) -> Set[Cell]:
 
 
 def shortest_path(grid: Grid, start: Cell, target: Cell) -> str:
-    """Compute the shortest valid path from start to target as NESW text."""
+    """Calcula o menor caminho válido de start até target em texto NESW."""
     height = len(grid)
     width = len(grid[0]) if height else 0
     queue: deque[Cell] = deque([start])
@@ -70,7 +70,7 @@ def shortest_path(grid: Grid, start: Cell, target: Cell) -> str:
 
 
 def path_to_coords(entry: Coord, path: str) -> List[Coord]:
-    """Convert an NESW path string into ordered (x, y) coordinates."""
+    """Converte uma sequência NESW em coordenadas (x, y) ordenadas."""
     x, y = entry
     coords: List[Coord] = [(x, y)]
     letter_map = {direction.letter: direction for direction in Direction}
@@ -90,7 +90,7 @@ def shortest_path_coords(
     entry: Coord,
     exit_: Coord,
 ) -> List[Coord]:
-    """Return ordered (x, y) coordinates along the shortest path."""
+    """Retorna as coordenadas (x, y) ordenadas ao longo do menor caminho."""
     start: Cell = (entry[1], entry[0])
     target: Cell = (exit_[1], exit_[0])
     return path_to_coords(entry, shortest_path(grid, start, target))
